@@ -34,6 +34,7 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
         AppsView.Host, PanelView.Host, LocationListener {
 
     private SharedPreferences prefs;
+    private boolean crashScreen;
     private FrameLayout root;
     private HomeView home;
     private AppsView apps;
@@ -54,6 +55,8 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        CrashCatcher.install(this);
+        if (CrashCatcher.showIfAny(this)) { crashScreen = true; return; }
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         theme = prefs.getInt("theme", Ui.BLACK);
         carMood = prefs.getBoolean("car", false);
@@ -118,6 +121,7 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
     @Override
     protected void onResume() {
         super.onResume();
+        if (crashScreen) return;
         immersive();
         IntentFilter f = new IntentFilter(Intent.ACTION_TIME_TICK);
         f.addAction(Intent.ACTION_TIME_CHANGED);
@@ -134,6 +138,7 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
     @Override
     protected void onPause() {
         super.onPause();
+        if (crashScreen) return;
         try { unregisterReceiver(tick); } catch (IllegalArgumentException ignored) {}
         h.removeCallbacks(progressLoop);
     }
@@ -141,7 +146,7 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) immersive();
+        if (hasFocus && !crashScreen) immersive();
     }
 
     private void immersive() {
@@ -156,12 +161,12 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        closeOverlays();
+        if (!crashScreen) closeOverlays();
     }
 
     @Override
     public void onBackPressed() {
-        if (!closeOverlays()) { /* launcher: nothing behind home */ }
+        if (!crashScreen && !closeOverlays()) { /* launcher: nothing behind home */ }
     }
 
     private boolean closeOverlays() {

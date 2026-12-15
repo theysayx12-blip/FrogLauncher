@@ -22,14 +22,37 @@ jobs:
           gradle-version: '8.7'
       - name: Build
         run: gradle assembleDebug --stacktrace --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FrogLauncher-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Save APK to the apk branch
+      - name: Enable KVM for the test emulator
         run: |
-          mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/FrogLauncher.apk
-          cd /tmp/out && git init -q && git checkout -q -b apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run on an Android 11 emulator (1280x720) and capture logs
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x720
+          script: |
+            mkdir -p /tmp/out
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -n com.froglauncher/.MainActivity
+            sleep 25
+            adb exec-out screencap -p > /tmp/out/screen1.png
+            adb shell am start -n com.froglauncher/.MainActivity
+            sleep 10
+            adb exec-out screencap -p > /tmp/out/screen2.png
+            adb logcat -d -v brief > /tmp/out/logcat-full.txt || true
+            grep -E "AndroidRuntime|FATAL|froglauncher|System.err" /tmp/out/logcat-full.txt | head -400 > /tmp/out/logcat.txt || true
+      - name: Save APK and test results to the apk branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/FrogLauncher.apk || true
+          cd /tmp/out && rm -f logcat-full.txt && git init -q && git checkout -q -b apk
           git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add FrogLauncher.apk && git commit -qm "APK from ${GITHUB_SHA}"
+          git add -A && git commit -qm "APK + emulator test from ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk
