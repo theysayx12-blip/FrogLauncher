@@ -49,14 +49,17 @@ public final class Sys {
         if (!Settings.System.canWrite(c)) {
             if (!askedWrite) {
                 askedWrite = true;
-                Toast.makeText(c, "Allow \"Modify system settings\" so brightness works everywhere", Toast.LENGTH_LONG).show();
-                try {
-                    Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + c.getPackageName()));
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    c.startActivity(i);
-                } catch (Exception e) {
-                    open(c, new Intent(Settings.ACTION_DISPLAY_SETTINGS));
-                }
+                // ask after the finger is lifted, so the drag isn't interrupted
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    Toast.makeText(c, "Allow \"Modify system settings\" so brightness works everywhere", Toast.LENGTH_LONG).show();
+                    try {
+                        Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + c.getPackageName()));
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        c.startActivity(i);
+                    } catch (Exception e) {
+                        open(c, new Intent(Settings.ACTION_DISPLAY_SETTINGS));
+                    }
+                }, 2500);
             }
             return true;
         }
