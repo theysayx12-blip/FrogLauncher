@@ -28,7 +28,7 @@ public class CarView extends FrameLayout {
     private static final int WHITE = 0xFFFFF6DC, LIME = 0xFFA8FF3E, RED = 0xFFFF3B30;
     // pose, left%, top%, width%, height%, colour
     private static final float[][] GLOWS = {
-            {0, 10.0f, 54.0f, 5f, 11f, WHITE}, {0, 29.0f, 58.0f, 9f, 11f, WHITE},
+            {0, 9.0f, 56.0f, 7f, 14f, WHITE}, {0, 28.5f, 60.0f, 10f, 14f, WHITE},
             {0, 8.1f, 71.3f, 5f, 7f, LIME}, {0, 31.5f, 76.7f, 6.5f, 7.5f, LIME},
             {1, 14.8f, 30.5f, 11f, 19f, WHITE}, {1, 60.5f, 32.5f, 14f, 19f, WHITE},
             {1, 13.4f, 61.4f, 6f, 10f, LIME}, {1, 63.3f, 66.9f, 8f, 11f, LIME},

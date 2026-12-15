@@ -82,11 +82,17 @@ public final class Ui {
 
     /** Soft round glow (for lamps and fog lights). */
     public static GradientDrawable glowDot(int color) {
-        GradientDrawable d = new GradientDrawable();
+        // radius is in pixels, so it must follow the view's size
+        GradientDrawable d = new GradientDrawable() {
+            @Override
+            protected void onBoundsChange(android.graphics.Rect r) {
+                setGradientRadius(Math.max(1, Math.max(r.width(), r.height()) / 2f));
+                super.onBoundsChange(r);
+            }
+        };
         d.setShape(GradientDrawable.OVAL);
         d.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         d.setColors(new int[]{color, (color & 0xFFFFFF) | 0x66000000, color & 0x00FFFFFF});
-        d.setGradientRadius(0.5f);
         d.setUseLevel(false);
         return d;
     }
