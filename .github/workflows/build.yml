@@ -45,6 +45,28 @@ jobs:
             adb shell am start -n com.froglauncher/.MainActivity
             sleep 10
             adb exec-out screencap -p > /tmp/out/screen2.png
+            # ---- feature tests: tap through the app like a person would ----
+            adb shell input tap 706 660; sleep 2
+            adb exec-out screencap -p > /tmp/out/t1_red_theme.png
+            adb shell input tap 640 660; sleep 1
+            adb shell input tap 685 62; sleep 3
+            adb exec-out screencap -p > /tmp/out/t2_nap_chip.png
+            adb shell input tap 500 62; sleep 1
+            adb shell input swipe 640 400 640 400 1500; sleep 3
+            adb exec-out screencap -p > /tmp/out/t3_car_mood.png
+            adb shell input tap 640 330; sleep 3
+            adb exec-out screencap -p > /tmp/out/t4_car_lights.png
+            adb shell input swipe 640 2 640 450 400; sleep 3
+            adb exec-out screencap -p > /tmp/out/t5_panel.png
+            echo "before: $(adb shell settings get system screen_brightness)" > /tmp/out/brightness.txt
+            adb shell dumpsys window windows | grep -i "screenBrightness\|sbrt" | head -5 >> /tmp/out/brightness.txt || true
+            adb shell input swipe 927 420 927 250 600; sleep 3
+            adb exec-out screencap -p > /tmp/out/t6_brightness_drag.png
+            echo "after: $(adb shell settings get system screen_brightness)" >> /tmp/out/brightness.txt
+            adb shell dumpsys window windows | grep -i "screenBrightness\|sbrt" | head -5 >> /tmp/out/brightness.txt || true
+            adb shell input keyevent KEYCODE_BACK; sleep 2
+            adb shell am start -n com.froglauncher/.MainActivity; sleep 3
+            adb exec-out screencap -p > /tmp/out/t7_back_home.png
             adb logcat -d -v brief > /tmp/out/logcat-full.txt || true
             grep -E "AndroidRuntime|FATAL|froglauncher|System.err" /tmp/out/logcat-full.txt | head -400 > /tmp/out/logcat.txt || true
       - name: Save APK and test results to the apk branch

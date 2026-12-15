@@ -42,7 +42,13 @@ public class CarView extends FrameLayout {
             {2, -9.2f, 69.0f, 15, 20, -3},
     };
     // pose, left%, top%, width%, height%
-    private static final float[][] POOLS = {}; // ground pool removed (looked like a hard circle)
+    // soft lime light on the ground in front of the fog lamps (like the screensaver)
+    // pose, left%, top%, width%, height%
+    private static final float[][] POOLS = {
+            {0, -10f, 84f, 40f, 16f}, {0, 14f, 88f, 42f, 15f},
+            {1, -8f, 80f, 44f, 18f}, {1, 38f, 84f, 46f, 17f},
+            {2, -16f, 86f, 34f, 14f},
+    };
     // pose, left%, top%, width%, height%, scaleX, drawable
     private static final Object[][] WHEELS = {
             {0, 40.54f, 71.67f, 12.86f, 21.82f, 0.653f, R.drawable.wheel_f34_0},
@@ -76,11 +82,7 @@ public class CarView extends FrameLayout {
         floater.setClipChildren(false);
         addView(floater, new LayoutParams(Ui.px(W), Ui.px(H)));
 
-        for (float[] p : POOLS) {
-            View v = new View(c);
-            v.setBackground(Ui.glowDot(0x4DA8FF3E));
-            add(v, p, (int) p[0]);
-        }
+        for (float[] p : POOLS) add(new PoolView(c), p, (int) p[0]);
         for (int i = 0; i < 4; i++) {
             ImageView iv = new ImageView(c);
             iv.setImageResource(POSES[i]);
@@ -194,6 +196,26 @@ public class CarView extends FrameLayout {
             img.animate().rotation(1080).setDuration(1600)
                     .setInterpolator(new PathInterpolator(.3f, .55f, .25f, 1f))
                     .withEndAction(() -> img.setRotation(0)).start();
+        }
+    }
+
+    /** Very soft lime glow on the road: no hard edge, fades out in every direction. */
+    static class PoolView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        PoolView(Context c) { super(c); }
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            float r = w / 2f;
+            p.setShader(new android.graphics.RadialGradient(0, 0, r,
+                    new int[]{0x66A8FF3E, 0x40A8FF3E, 0x1AA8FF3E, 0x08A8FF3E, 0x00A8FF3E},
+                    new float[]{0f, .3f, .6f, .82f, 1f}, Shader.TileMode.CLAMP));
+        }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            c.save();
+            c.translate(w / 2f, h / 2f);
+            c.scale(1f, h / w); // squash the circle into a flat ellipse on the ground
+            c.drawCircle(0, 0, w / 2f, p);
+            c.restore();
         }
     }
 
