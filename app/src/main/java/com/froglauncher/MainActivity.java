@@ -99,6 +99,8 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
             @Override public void onChange(boolean self) { syncVolume(); }
         });
         updateNightLights(true);
+        float sb = Sys.savedBrightness(this);
+        if (sb > 0) Sys.applyWindowBrightness(this, sb);
     }
 
     private FrameLayout.LayoutParams full() { return new FrameLayout.LayoutParams(-1, -1); }

@@ -111,7 +111,7 @@ public class PanelView extends FrameLayout {
 
         // brightness + volume pills
         bri = new PillSlider(c, R.drawable.ic_sun);
-        bri.setListener((v, user) -> { if (!Sys.setBrightness(getContext(), v)) bri.setValue(Sys.getBrightness(getContext())); });
+        bri.setListener((v, user) -> Sys.setBrightness(getContext(), v));
         sheet.addView(bri, Ui.at(862, 152, 130, 300));
         vol = new PillSlider(c, R.drawable.ic_volume);
         vol.setListener((v, user) -> Sys.setVolume(getContext(), v));

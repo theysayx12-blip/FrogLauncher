@@ -126,13 +126,14 @@ public class HomeView extends FrameLayout {
             View d = new View(c);
             final int id = i;
             d.setOnClickListener(v -> actions.chooseTheme(id));
-            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.px(22), Ui.px(22));
-            dl.setMargins(Ui.px(11), 0, Ui.px(11), 0);
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.px(34), Ui.px(34));
+            dl.setMargins(Ui.px(16), 0, Ui.px(16), 0);
+            Ui.pressable(d);
             dots.addView(d, dl);
             themeDots[i] = d;
         }
-        FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(-1, Ui.px(40), Gravity.BOTTOM);
-        dlp.bottomMargin = Ui.px(16);
+        FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(-1, Ui.px(56), Gravity.BOTTOM);
+        dlp.bottomMargin = Ui.px(12);
         petCard.addView(dots, dlp);
 
         GestureDetector gd = new GestureDetector(c, new GestureDetector.SimpleOnGestureListener() {
@@ -157,7 +158,7 @@ public class HomeView extends FrameLayout {
         touch.setOnTouchListener((v, e) -> gd.onTouchEvent(e));
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, -1);
         tl.topMargin = Ui.px(40);
-        tl.bottomMargin = Ui.px(70);
+        tl.bottomMargin = Ui.px(76);
         petCard.addView(touch, tl);
 
         // ---- right: clock ----
@@ -188,18 +189,19 @@ public class HomeView extends FrameLayout {
         art = new ImageView(c);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
         roundClip(art, 16);
+        art.setVisibility(GONE); // cover box removed
         musicCard.addView(art, Ui.at(24, 24, 84, 84));
         title = Ui.text(c, "Nothing playing", 22, 0, true);
-        musicCard.addView(title, Ui.at(124, 38, 182, -1));
+        musicCard.addView(title, Ui.at(26, 34, 278, -1));
         artist = Ui.text(c, "Connect your phone", 17, 0, false);
-        musicCard.addView(artist, Ui.at(124, 72, 182, -1));
+        musicCard.addView(artist, Ui.at(26, 70, 278, -1));
 
         progress = new HBar(c, false);
-        musicCard.addView(progress, Ui.at(24, 214, 282, 18));
+        musicCard.addView(progress, Ui.at(24, 160, 282, 18));
         tElapsed = Ui.text(c, "0:00", 15, 0, false);
-        musicCard.addView(tElapsed, Ui.at(24, 240, -1, -1));
+        musicCard.addView(tElapsed, Ui.at(24, 186, -1, -1));
         tTotal = Ui.text(c, "0:00", 15, 0, false);
-        FrameLayout.LayoutParams ttl = Ui.at(0, 240, -1, -1);
+        FrameLayout.LayoutParams ttl = Ui.at(0, 186, -1, -1);
         ttl.gravity = Gravity.TOP | Gravity.END;
         ttl.leftMargin = 0;
         ttl.rightMargin = Ui.px(24);
@@ -209,29 +211,29 @@ public class HomeView extends FrameLayout {
         prevIcon.setImageResource(R.drawable.ic_prev);
         prevIcon.setPadding(Ui.px(8), Ui.px(8), Ui.px(8), Ui.px(8));
         prevIcon.setOnClickListener(v -> MediaWatcher.prev());
-        musicCard.addView(prevIcon, Ui.at(48, 300, 48, 48));
+        musicCard.addView(prevIcon, Ui.at(48, 252, 48, 48));
         playBtn = new FrameLayout(c);
         playIcon = new ImageView(c);
         playIcon.setImageResource(R.drawable.ic_play);
         playBtn.addView(playIcon, new LayoutParams(Ui.px(30), Ui.px(30), Gravity.CENTER));
         playBtn.setOnClickListener(v -> MediaWatcher.playPause());
         Ui.pressable(playBtn);
-        musicCard.addView(playBtn, Ui.at(131, 290, 68, 68));
+        musicCard.addView(playBtn, Ui.at(131, 242, 68, 68));
         nextIcon = new ImageView(c);
         nextIcon.setImageResource(R.drawable.ic_next);
         nextIcon.setPadding(Ui.px(8), Ui.px(8), Ui.px(8), Ui.px(8));
         nextIcon.setOnClickListener(v -> MediaWatcher.next());
-        musicCard.addView(nextIcon, Ui.at(234, 300, 48, 48));
+        musicCard.addView(nextIcon, Ui.at(234, 252, 48, 48));
 
         volLo = new ImageView(c);
         volLo.setImageResource(R.drawable.ic_volume_low);
-        musicCard.addView(volLo, Ui.at(24, 381, 22, 22));
+        musicCard.addView(volLo, Ui.at(24, 345, 22, 22));
         volume = new HBar(c, true);
         volume.setListener(v -> Sys.setVolume(getContext(), v));
-        musicCard.addView(volume, Ui.at(58, 384, 214, 16));
+        musicCard.addView(volume, Ui.at(58, 348, 214, 16));
         volHi = new ImageView(c);
         volHi.setImageResource(R.drawable.ic_volume);
-        musicCard.addView(volHi, Ui.at(284, 381, 22, 22));
+        musicCard.addView(volHi, Ui.at(284, 345, 22, 22));
 
         applyTheme(theme);
         applyMood(false);

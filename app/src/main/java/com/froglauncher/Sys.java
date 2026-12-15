@@ -2,6 +2,7 @@ package com.froglauncher;
 
 import android.bluetooth.BluetoothAdapter;
 import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
@@ -28,6 +29,8 @@ public final class Sys {
 
     // ---- brightness (needs "Modify system settings", asked once) ----
     public static float getBrightness(Context c) {
+        float saved = savedBrightness(c);
+        if (saved > 0 && !Settings.System.canWrite(c)) return saved;
         try {
             return Settings.System.getInt(c.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS) / 255f;
         } catch (Settings.SettingNotFoundException e) {
@@ -35,15 +38,49 @@ public final class Sys {
         }
     }
 
+    private static boolean askedWrite = false;
+
+    /** Sets the screen brightness. The launcher window changes straight away (no permission
+     *  needed); the whole system follows once "Modify system settings" is allowed. */
     public static boolean setBrightness(Context c, float v) {
+        v = Math.max(.03f, Math.min(1f, v));
+        c.getSharedPreferences("launcher", Context.MODE_PRIVATE).edit().putFloat("bri", v).apply();
+        applyWindowBrightness(c, v);
         if (!Settings.System.canWrite(c)) {
-            open(c, new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + c.getPackageName())));
-            return false;
+            if (!askedWrite) {
+                askedWrite = true;
+                Toast.makeText(c, "Allow \"Modify system settings\" so brightness works everywhere", Toast.LENGTH_LONG).show();
+                try {
+                    Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + c.getPackageName()));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    c.startActivity(i);
+                } catch (Exception e) {
+                    open(c, new Intent(Settings.ACTION_DISPLAY_SETTINGS));
+                }
+            }
+            return true;
         }
-        Settings.System.putInt(c.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE,
-                Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
-        Settings.System.putInt(c.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, Math.max(8, Math.round(v * 255)));
+        try {
+            ContentResolver r = c.getContentResolver();
+            Settings.System.putInt(r, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+            Settings.System.putInt(r, Settings.System.SCREEN_BRIGHTNESS, Math.max(8, Math.round(v * 255)));
+            try { Settings.System.putFloat(r, "screen_brightness_float", v); } catch (Exception ignored) {}
+        } catch (Exception ignored) {}
         return true;
+    }
+
+    /** Brightness of the launcher's own window; works on every unit. */
+    public static void applyWindowBrightness(Context c, float v) {
+        if (c instanceof android.app.Activity) {
+            android.view.Window w = ((android.app.Activity) c).getWindow();
+            android.view.WindowManager.LayoutParams lp = w.getAttributes();
+            lp.screenBrightness = v;
+            w.setAttributes(lp);
+        }
+    }
+
+    public static float savedBrightness(Context c) {
+        return c.getSharedPreferences("launcher", Context.MODE_PRIVATE).getFloat("bri", -1f);
     }
 
     // ---- Wi-Fi / Bluetooth ----
