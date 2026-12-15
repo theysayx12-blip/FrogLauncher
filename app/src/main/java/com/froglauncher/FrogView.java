@@ -67,7 +67,7 @@ public class FrogView extends View {
     }
 
     private void ellipse(Canvas c, float cx, float cy, float rx, float ry, Shader s, int color) {
-        if (s != null) { fill.setShader(s); } else { fill.setShader(null); fill.setColor(color); }
+        if (s != null) { fill.setColor(0xFF000000); fill.setShader(s); } else { fill.setShader(null); fill.setColor(color); }
         r.set(cx - rx, cy - ry, cx + rx, cy + ry);
         c.drawOval(r, fill);
     }
@@ -131,6 +131,7 @@ public class FrogView extends View {
         ellipse(c, 62, 168, 32, 22, shLegL, 0);
         ellipse(c, 178, 168, 32, 22, shLegR, 0);
         ellipse(c, 120, 140, 68, 54, shBody, 0);
+        fill.setColor(0xFF000000);
         fill.setShader(shBelly);
         r.set(78, 122, 162, 190);
         c.drawOval(r, fill);
@@ -157,6 +158,7 @@ public class FrogView extends View {
             float lx = lt < .3f ? 0 : lt < .6f ? 4 : lt < .9f ? -3 : 0;
             c.save();
             c.scale(1, lid, 120, 70);
+            fill.setColor(0xFF000000);
             fill.setShader(shEyeL);
             c.drawCircle(82, 70, 18, fill);
             fill.setShader(shEyeR);
