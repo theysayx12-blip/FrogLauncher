@@ -1,0 +1,65 @@
+V/BackupManagerService(  512): [UserID:0] restoreAtInstall pkg=com.froglauncher token=1 restoreSet=0
+I/MediaProvider( 1443): Invalidating LocalCallingIdentity cache for package com.froglauncher. Reason: package android.intent.action.PACKAGE_ADDED
+D/AvrcpMediaPlayerList(  708): Name of package changed: com.froglauncher
+I/ActivityTaskManager(  512): START u0 {flg=0x10000000 cmp=com.froglauncher/.MainActivity} from uid 2000
+I/ActivityManager(  512): Start proc 2053:com.froglauncher/u0a130 for pre-top-activity {com.froglauncher/com.froglauncher.MainActivity}
+W/BroadcastQueue(  512): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.froglauncher flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+W/BroadcastQueue(  512): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.froglauncher flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+W/ActivityTaskManager(  512): Activity top resumed state loss timeout for ActivityRecord{554a8d6 u0 com.froglauncher/.MainActivity t9}
+W/ActivityTaskManager(  512): Activity pause timeout for ActivityRecord{554a8d6 u0 com.froglauncher/.MainActivity t9}
+I/iorapd  (  426): Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.froglauncher/1/com.froglauncher.MainActivity/raw_traces/1797350816432001004.perfetto_trace.pb
+I/ActivityTaskManager(  512): START u0 {flg=0x10000000 cmp=com.froglauncher/.MainActivity} from uid 2000
+D/AndroidRuntime( 2375): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 2375): Using default boot image
+I/AndroidRuntime( 2375): Leaving lock profiling enabled
+D/AndroidRuntime( 2375): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2375): Shutting down VM
+D/AndroidRuntime( 2397): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 2397): Using default boot image
+I/AndroidRuntime( 2397): Leaving lock profiling enabled
+D/AndroidRuntime( 2397): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2397): Shutting down VM
+D/AndroidRuntime( 2411): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 2411): Using default boot image
+I/AndroidRuntime( 2411): Leaving lock profiling enabled
+D/AndroidRuntime( 2411): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2411): Shutting down VM
+I/PackageDexOptimizer(  512): Running dexopt (dexoptNeeded=1) on: /data/app/~~sacCUBnR5Q2pjMyaVWz__g==/com.froglauncher-X3g8kdzB692IF0YEJjfMCQ==/base.apk pkg=com.froglauncher isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/~~sacCUBnR5Q2pjMyaVWz__g==/com.froglauncher-X3g8kdzB692IF0YEJjfMCQ==/oat classLoaderContext=PCL[]{PCL[/system/framework/android.test.base.jar]}
+V/installd(  425): DexInv: --- BEGIN '/data/app/~~sacCUBnR5Q2pjMyaVWz__g==/com.froglauncher-X3g8kdzB692IF0YEJjfMCQ==/base.apk' ---
+I/dex2oat32( 2433): /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/~~sacCUBnR5Q2pjMyaVWz__g==/com.froglauncher-X3g8kdzB692IF0YEJjfMCQ== --class-loader-context=PCL[]{PCL[/system/framework/android.test.base.jar]} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+D/AndroidRuntime( 2435): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 2435): Using default boot image
+I/AndroidRuntime( 2435): Leaving lock profiling enabled
+D/AndroidRuntime( 2435): Calling main entry com.android.commands.input.Input
+V/installd(  425): DexInv: --- END '/data/app/~~sacCUBnR5Q2pjMyaVWz__g==/com.froglauncher-X3g8kdzB692IF0YEJjfMCQ==/base.apk' (success) ---
+D/AndroidRuntime( 2435): Shutting down VM
+I/BackgroundDexOptService(  512): Pinning optimized code {android, com.froglauncher}
+D/IorapForwardingService(  512): onPackagesUpdated: com.froglauncher
+D/AndroidRuntime( 2452): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 2452): Using default boot image
+I/AndroidRuntime( 2452): Leaving lock profiling enabled
+D/AndroidRuntime( 2452): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2452): Shutting down VM
+D/AndroidRuntime( 2469): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 2469): Using default boot image
+I/AndroidRuntime( 2469): Leaving lock profiling enabled
+D/AndroidRuntime( 2469): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2469): Shutting down VM
+D/AndroidRuntime( 2486): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 2486): Using default boot image
+I/AndroidRuntime( 2486): Leaving lock profiling enabled
+D/AndroidRuntime( 2486): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2486): Shutting down VM
+D/AndroidRuntime( 2511): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 2511): Using default boot image
+I/AndroidRuntime( 2511): Leaving lock profiling enabled
+D/AndroidRuntime( 2511): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2511): Shutting down VM
+I/ActivityTaskManager(  512): START u0 {act=android.settings.action.MANAGE_WRITE_SETTINGS dat=package:com.froglauncher flg=0x10000000 cmp=com.android.settings/.Settings$AppWriteSettingsActivity} from uid 10130
+D/AndroidRuntime( 2576): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 2576): Using default boot image
+I/AndroidRuntime( 2576): Leaving lock profiling enabled
+D/AndroidRuntime( 2576): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2576): Shutting down VM
+W/NotificationService(  512): Toast already killed. pkg=com.froglauncher token=android.os.BinderProxy@592a9f6
+I/ActivityTaskManager(  512): START u0 {flg=0x10000000 cmp=com.froglauncher/.MainActivity} from uid 2000
