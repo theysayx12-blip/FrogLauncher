@@ -149,13 +149,42 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
         if (hasFocus && !crashScreen) immersive();
     }
 
+    private boolean immersiveHooked = false;
+
+    @SuppressWarnings("deprecation")
     private void immersive() {
-        WindowInsetsController c = getWindow().getInsetsController();
+        android.view.Window win = getWindow();
+        win.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN
+                | android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        android.view.WindowManager.LayoutParams lp = win.getAttributes();
+        lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        win.setAttributes(lp);
+        View d = win.getDecorView();
+        // older method: many car head units only obey this one
+        d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        WindowInsetsController c = win.getInsetsController();
         if (c != null) {
             c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
             c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         }
+        if (!immersiveHooked) {
+            immersiveHooked = true;
+            // if the bars come back, hide them again shortly after
+            d.setOnSystemUiVisibilityChangeListener(v -> {
+                if ((v & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
+                    h.removeCallbacks(reHide);
+                    h.postDelayed(reHide, 2500);
+                }
+            });
+        }
     }
+
+    private final Runnable reHide = () -> { if (!crashScreen && hasWindowFocus()) immersive(); };
 
     /** Home button pressed while we're already home: close whatever is open. */
     @Override
