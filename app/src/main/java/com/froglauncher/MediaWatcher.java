@@ -124,6 +124,14 @@ public class MediaWatcher extends NotificationListenerService {
         if (now.playing) controller.getTransportControls().pause();
         else controller.getTransportControls().play();
     }
+    /** Jump to a point in the song (0..1). Works when the player allows seeking. */
+    public static void seekTo(float fraction) {
+        if (controller == null || now.duration <= 0) return;
+        long ms = (long) (Math.max(0, Math.min(1, fraction)) * now.duration);
+        try { controller.getTransportControls().seekTo(ms); } catch (Exception ignored) {}
+        now.position = ms;
+        now.updatedAt = android.os.SystemClock.elapsedRealtime();
+    }
     public static void next() { if (controller != null) controller.getTransportControls().skipToNext(); }
     public static void prev() { if (controller != null) controller.getTransportControls().skipToPrevious(); }
 

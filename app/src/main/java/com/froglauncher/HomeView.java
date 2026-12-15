@@ -196,8 +196,10 @@ public class HomeView extends FrameLayout {
         artist = Ui.text(c, "Connect your phone", 17, 0, false);
         musicCard.addView(artist, Ui.at(26, 70, 278, -1));
 
-        progress = new HBar(c, false);
-        musicCard.addView(progress, Ui.at(24, 160, 282, 18));
+        progress = new HBar(c, true);
+        progress.barH = Ui.px(18);
+        progress.setOnRelease(MediaWatcher::seekTo); // tap or slide to jump in the song
+        musicCard.addView(progress, Ui.at(24, 149, 282, 40));
         tElapsed = Ui.text(c, "0:00", 15, 0, false);
         musicCard.addView(tElapsed, Ui.at(24, 186, -1, -1));
         tTotal = Ui.text(c, "0:00", 15, 0, false);
@@ -352,6 +354,11 @@ public class HomeView extends FrameLayout {
     public void updateProgress() {
         MediaWatcher.Now n = MediaWatcher.now();
         long pos = MediaWatcher.livePosition();
+        if (progress.dragging) {
+            tElapsed.setText(fmt((long) (progress.value * n.duration)));
+            tTotal.setText(fmt(n.duration));
+            return;
+        }
         progress.setValue(n.duration > 0 ? pos / (float) n.duration : 0);
         tElapsed.setText(fmt(pos));
         tTotal.setText(fmt(n.duration));
@@ -370,7 +377,9 @@ public class HomeView extends FrameLayout {
         private float value;
         private int bgc, fgc;
         private final boolean draggable;
-        private OnChange l;
+        private OnChange l, release;
+        boolean dragging;
+        float barH = -1; // drawn thickness; view can be taller for an easier touch
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.RectF r = new android.graphics.RectF();
 
@@ -378,14 +387,16 @@ public class HomeView extends FrameLayout {
         void setColors(int bg, int fg) { bgc = bg; fgc = fg; invalidate(); }
         void setValue(float v) { value = Math.max(0, Math.min(1, v)); invalidate(); }
         void setListener(OnChange l) { this.l = l; }
+        void setOnRelease(OnChange r) { this.release = r; }
 
         @Override protected void onDraw(android.graphics.Canvas c) {
-            float h = getHeight(), w = getWidth(), rad = h / 2f;
+            float vh = getHeight(), w = getWidth();
+            float h = barH > 0 ? Math.min(barH, vh) : vh, top = (vh - h) / 2f, rad = h / 2f;
             p.setColor(bgc);
-            r.set(0, 0, w, h);
+            r.set(0, top, w, top + h);
             c.drawRoundRect(r, rad, rad, p);
             p.setColor(fgc);
-            r.set(0, 0, Math.max(h, w * value), h);
+            r.set(0, top, Math.max(h, w * value), top + h);
             if (value > 0) c.drawRoundRect(r, rad, rad, p);
         }
 
@@ -394,8 +405,12 @@ public class HomeView extends FrameLayout {
             int a = e.getActionMasked();
             if (a == MotionEvent.ACTION_DOWN) getParent().requestDisallowInterceptTouchEvent(true);
             if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_MOVE) {
+                dragging = true;
                 setValue(e.getX() / getWidth());
                 if (l != null) l.onChange(value);
+            } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                dragging = false;
+                if (a == MotionEvent.ACTION_UP && release != null) release.onChange(value);
             }
             return true;
         }

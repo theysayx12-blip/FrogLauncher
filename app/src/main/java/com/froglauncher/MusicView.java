@@ -164,6 +164,7 @@ public class MusicView extends FrameLayout {
     public void updateProgress() {
         MediaWatcher.Now n = MediaWatcher.now();
         long pos = MediaWatcher.livePosition();
+        if (wave.dragging) return;
         wave.progress = n.duration > 0 ? pos / (float) n.duration : 0;
         wave.invalidate();
         tL.setText(HomeView.fmt(pos));
@@ -178,7 +179,25 @@ public class MusicView extends FrameLayout {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
 
+        boolean dragging;
+
         Wave(Context c) { super(c); }
+
+        /** Tap or slide on the waveform to jump in the song. */
+        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+            int a = e.getActionMasked();
+            float f = Math.max(0, Math.min(1, e.getX() / getWidth()));
+            if (a == android.view.MotionEvent.ACTION_DOWN) getParent().requestDisallowInterceptTouchEvent(true);
+            if (a == android.view.MotionEvent.ACTION_DOWN || a == android.view.MotionEvent.ACTION_MOVE) {
+                dragging = true; progress = f; invalidate();
+            } else if (a == android.view.MotionEvent.ACTION_UP) {
+                dragging = false; progress = f; invalidate();
+                MediaWatcher.seekTo(f);
+            } else if (a == android.view.MotionEvent.ACTION_CANCEL) {
+                dragging = false;
+            }
+            return true;
+        }
 
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();
