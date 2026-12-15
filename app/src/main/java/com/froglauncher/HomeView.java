@@ -43,6 +43,7 @@ public class HomeView extends FrameLayout {
     private final LinearLayout poseDots;
     private final View[] themeDots = new View[3];
     private final LinearLayout moodChips;
+    private LinearLayout themeRow;
     private final TextView[] chips = new TextView[4];
     private int moodSel = -1;
     private final LinearLayout buttons;
@@ -149,18 +150,20 @@ public class HomeView extends FrameLayout {
         dots.setOrientation(LinearLayout.HORIZONTAL);
         dots.setGravity(Gravity.CENTER);
         for (int i = 0; i < 3; i++) {
+            // dot stays 34px, but the tap area around it is a big 76x64 box
             View d = new View(c);
+            FrameLayout hit = new FrameLayout(c);
+            hit.addView(d, new FrameLayout.LayoutParams(Ui.px(34), Ui.px(34), Gravity.CENTER));
             final int id = i;
-            d.setOnClickListener(v -> actions.chooseTheme(id));
-            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.px(34), Ui.px(34));
-            dl.setMargins(Ui.px(16), 0, Ui.px(16), 0);
-            Ui.pressable(d);
-            dots.addView(d, dl);
+            hit.setOnClickListener(v -> actions.chooseTheme(id));
+            hit.setClickable(true);
+            dots.addView(hit, new LinearLayout.LayoutParams(Ui.px(76), Ui.px(64)));
             themeDots[i] = d;
         }
-        FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(-1, Ui.px(56), Gravity.BOTTOM);
-        dlp.bottomMargin = Ui.px(12);
+        FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(-2, Ui.px(64), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        dlp.bottomMargin = Ui.px(8);
         petCard.addView(dots, dlp);
+        themeRow = dots;
 
         GestureDetector gd = new GestureDetector(c, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
@@ -186,6 +189,8 @@ public class HomeView extends FrameLayout {
         tl.topMargin = Ui.px(72);
         tl.bottomMargin = Ui.px(76);
         petCard.addView(touch, tl);
+        themeRow.bringToFront(); // nothing may sit over the colour dots
+        themeRow.setElevation(Ui.px(4));
 
         // ---- right: clock ----
         clockCard = new FrameLayout(c);

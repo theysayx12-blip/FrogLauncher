@@ -42,7 +42,7 @@ public class CarView extends FrameLayout {
             {2, -9.2f, 69.0f, 15, 20, -3},
     };
     // pose, left%, top%, width%, height%
-    private static final float[][] POOLS = {{0, -7.0f, 90.0f, 46, 12}, {2, -11.0f, 90.5f, 26, 9}};
+    private static final float[][] POOLS = {}; // ground pool removed (looked like a hard circle)
     // pose, left%, top%, width%, height%, scaleX, drawable
     private static final Object[][] WHEELS = {
             {0, 40.54f, 71.67f, 12.86f, 21.82f, 0.653f, R.drawable.wheel_f34_0},

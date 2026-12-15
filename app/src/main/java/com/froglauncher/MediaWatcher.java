@@ -48,7 +48,10 @@ public class MediaWatcher extends NotificationListenerService {
     /** Call from the launcher once; safe to call again after access is granted. */
     private static boolean started;
 
+    private static Context appCtx;
+
     public static void start(Context c) {
+        appCtx = c.getApplicationContext();
         if (started || !hasAccess(c)) return;
         try {
             msm = (MediaSessionManager) c.getSystemService(Context.MEDIA_SESSION_SERVICE);
@@ -128,6 +131,14 @@ public class MediaWatcher extends NotificationListenerService {
     public static void seekTo(float fraction) {
         if (controller == null || now.duration <= 0) return;
         long ms = (long) (Math.max(0, Math.min(1, fraction)) * now.duration);
+        PlaybackState ps = controller.getPlaybackState();
+        boolean canSeek = ps != null && (ps.getActions() & PlaybackState.ACTION_SEEK_TO) != 0;
+        if (!canSeek) {
+            // Bluetooth players often refuse jumps; say so instead of silently doing nothing
+            if (appCtx != null) android.widget.Toast.makeText(appCtx,
+                    "This music app doesn't let the car jump in the song", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
         try { controller.getTransportControls().seekTo(ms); } catch (Exception ignored) {}
         now.position = ms;
         now.updatedAt = android.os.SystemClock.elapsedRealtime();
