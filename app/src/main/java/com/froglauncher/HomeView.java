@@ -29,6 +29,7 @@ public class HomeView extends FrameLayout {
         void openMaps();
         void chooseTheme(int theme);
         void setMood(boolean car);
+        void setFrogMood(int mood); // -1 = auto
     }
 
     private final Actions actions;
@@ -41,6 +42,9 @@ public class HomeView extends FrameLayout {
     private final CarView car;
     private final LinearLayout poseDots;
     private final View[] themeDots = new View[3];
+    private final LinearLayout moodChips;
+    private final TextView[] chips = new TextView[4];
+    private int moodSel = -1;
     private final LinearLayout buttons;
     private final TextView clock, day, date, title, artist, tElapsed, tTotal;
     private final FrameLayout clockCard, musicCard;
@@ -119,6 +123,28 @@ public class HomeView extends FrameLayout {
         pdl.topMargin = Ui.px(22);
         petCard.addView(poseDots, pdl);
 
+        // frog mood chips: Auto / Awake / Nap / Dance
+        moodChips = new LinearLayout(c);
+        moodChips.setOrientation(LinearLayout.HORIZONTAL);
+        moodChips.setGravity(Gravity.CENTER);
+        String[] names = {"Auto", "Awake", "Nap", "Dance"};
+        int[] moods = {-1, FrogView.AWAKE, FrogView.NAP, FrogView.DANCE};
+        for (int i = 0; i < 4; i++) {
+            TextView ch = Ui.text(c, names[i], 17, 0, true);
+            ch.setGravity(Gravity.CENTER);
+            ch.setPadding(Ui.px(20), 0, Ui.px(20), 0);
+            final int m = moods[i];
+            ch.setOnClickListener(v -> actions.setFrogMood(m));
+            Ui.pressable(ch);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, Ui.px(44));
+            cl.setMargins(Ui.px(5), 0, Ui.px(5), 0);
+            moodChips.addView(ch, cl);
+            chips[i] = ch;
+        }
+        FrameLayout.LayoutParams mcl = new FrameLayout.LayoutParams(-1, Ui.px(44), Gravity.TOP);
+        mcl.topMargin = Ui.px(20);
+        petCard.addView(moodChips, mcl);
+
         LinearLayout dots = new LinearLayout(c);
         dots.setOrientation(LinearLayout.HORIZONTAL);
         dots.setGravity(Gravity.CENTER);
@@ -157,7 +183,7 @@ public class HomeView extends FrameLayout {
         View touch = new View(c);
         touch.setOnTouchListener((v, e) -> gd.onTouchEvent(e));
         FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-1, -1);
-        tl.topMargin = Ui.px(40);
+        tl.topMargin = Ui.px(72);
         tl.bottomMargin = Ui.px(76);
         petCard.addView(touch, tl);
 
@@ -290,6 +316,7 @@ public class HomeView extends FrameLayout {
         }
         car.setElevation(0);
         updatePoseDots();
+        paintChips();
     }
 
     private void updateButtons() {
@@ -319,6 +346,18 @@ public class HomeView extends FrameLayout {
             show.setVisibility(VISIBLE);
         }
         poseDots.setVisibility(carMood ? VISIBLE : GONE);
+        moodChips.setVisibility(carMood ? GONE : VISIBLE);
+    }
+
+    public void setMoodChip(int mood) { moodSel = mood; paintChips(); }
+
+    private void paintChips() {
+        int[] moods = {-1, FrogView.AWAKE, FrogView.NAP, FrogView.DANCE};
+        for (int i = 0; i < 4; i++) {
+            boolean on = moods[i] == moodSel;
+            chips[i].setBackground(Ui.round(on ? 0xFF8FD6A8 : T.card2, 22));
+            chips[i].setTextColor(on ? 0xFF0D2A18 : T.txt);
+        }
     }
 
     private void updatePoseDots() {

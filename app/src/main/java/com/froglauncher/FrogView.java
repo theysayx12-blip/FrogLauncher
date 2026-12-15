@@ -182,9 +182,10 @@ public class FrogView extends View {
 
         // floating "zu zu Zu" or music notes
         if (mode == NAP) {
-            floatText(c, "zu", 178, 56, 18, t, 0f, 3.6f);
-            floatText(c, "zu", 186, 40, 22, t, 1.2f, 3.6f);
-            floatText(c, "Zu", 194, 24, 27, t, 2.4f, 3.6f);
+            // each letter rises from the same spot, one after another, so they never stack
+            floatZ(c, "zu", 18, t, 0f);
+            floatZ(c, "zu", 22, t, 1.2f);
+            floatZ(c, "Zu", 27, t, 2.4f);
         } else if (mode == DANCE) {
             floatText(c, "♪", 26, 80, 28, t, 0f, 2.4f);
             floatText(c, "♫", 196, 60, 28, t, .8f, 2.4f);
@@ -193,6 +194,16 @@ public class FrogView extends View {
         c.restore();
 
         if (isShown()) postInvalidateOnAnimation();
+    }
+
+    private void floatZ(Canvas c, String s, float size, float t, float delay) {
+        if (t < delay) return;
+        float dur = 3.6f, p = ((t - delay) % dur) / dur;
+        float a = p < .15f ? p / .15f : (p > .7f ? 1 - (p - .7f) / .3f : 1f);
+        textP.setColor(accent);
+        textP.setAlpha(Math.round(255 * Math.max(0, a)));
+        textP.setTextSize(size);
+        c.drawText(s, 176 + 34 * p, 74 - 96 * p, textP);
     }
 
     private void floatText(Canvas c, String s, float x, float y, float size, float t, float delay, float dur) {

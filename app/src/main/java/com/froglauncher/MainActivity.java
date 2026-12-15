@@ -74,6 +74,8 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
         setContentView(outer);
 
         home = new HomeView(this, this, theme, carMood);
+        frogPick = prefs.getInt("frogPick", -1);
+        home.setMoodChip(frogPick);
         root.addView(home, full());
 
         // thin strip at the top edge: swipe down to pull the panel
@@ -338,7 +340,17 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
     }
 
     // ---------- frog mood: music = dance, parked = nap, driving = awake ----------
+    private int frogPick = -1; // -1 = auto
+
+    @Override public void setFrogMood(int mood) {
+        frogPick = mood;
+        prefs.edit().putInt("frogPick", mood).apply();
+        home.setMoodChip(mood);
+        updateFrogMood();
+    }
+
     private void updateFrogMood() {
+        if (frogPick >= 0) { home.frog().setMode(frogPick); return; }
         int mode;
         if (MediaWatcher.now().playing) mode = FrogView.DANCE;
         else if (System.currentTimeMillis() - lastMovingAt > PARKED_AFTER_MS) mode = FrogView.NAP;
