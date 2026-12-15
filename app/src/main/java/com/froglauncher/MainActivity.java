@@ -231,7 +231,7 @@ public class MainActivity extends Activity implements HomeView.Actions, MediaWat
 
     @Override public void openMaps() { Sys.openMaps(this); }
 
-    @Override public void setTheme(int t) {
+    @Override public void chooseTheme(int t) {
         theme = t;
         prefs.edit().putInt("theme", t).apply();
         home.applyTheme(t);

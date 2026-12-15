@@ -27,7 +27,7 @@ public class HomeView extends FrameLayout {
         void openScreensaver();
         void openMusic();
         void openMaps();
-        void setTheme(int theme);
+        void chooseTheme(int theme);
         void setMood(boolean car);
     }
 
@@ -125,7 +125,7 @@ public class HomeView extends FrameLayout {
         for (int i = 0; i < 3; i++) {
             View d = new View(c);
             final int id = i;
-            d.setOnClickListener(v -> actions.setTheme(id));
+            d.setOnClickListener(v -> actions.chooseTheme(id));
             LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(Ui.px(22), Ui.px(22));
             dl.setMargins(Ui.px(11), 0, Ui.px(11), 0);
             dots.addView(d, dl);
